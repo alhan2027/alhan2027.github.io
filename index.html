@@ -128,7 +128,13 @@ body.dark #results .rn{color:var(--gold)}
 .book .cnt{font-size:.72rem;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
 @media (max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:.7rem}.hero{margin-top:-.6rem}.hero h2{font-size:1.8rem}.hero .har{font-size:1.55rem}.hero .logo{width:76px;height:76px}}
 #drawer .dh{background:linear-gradient(180deg,#5e0d14,#3d070b);border-bottom:2px solid var(--gold)}
-@media (max-width:600px){header h1{font-size:1.02rem}body:not(.reading) #titleText,body:not(.reading) #titleAr{display:none}}
+@media (max-width:600px){header h1{font-size:1.02rem}}
+.hlogo{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);margin-right:.45rem;flex:none}
+#sbar{display:none;position:sticky;top:3rem;z-index:19;background:#3d070b;padding:.45rem .7rem;gap:.4rem;border-bottom:2px solid var(--gold)}
+#sbar.open{display:flex}
+#sbar input{flex:1;min-width:0;height:2.3rem;border:none;border-radius:999px;padding:0 1rem;font:inherit;font-size:1rem;background:#fff;color:#2a1a12;outline:none}
+.conthold{text-align:center}
+.contbtn{margin:.2rem 0 .9rem}
 .page{border:1px solid #d9c9a8}
 .page canvas{filter:contrast(1.12) saturate(1.15)}
 </style>
@@ -137,20 +143,15 @@ body.dark #results .rn{color:var(--gold)}
 <header>
   <button class="btn" id="menuBtn" title="Menu">&#9776;</button>
   <a class="btn" id="back" hidden title="Home">&#8962;</a>
-  <h1 id="title"><span class="cross">&#10013;</span><span id="titleText">Coptic Hymns</span><span id="titleAr" class="ar">الألحان القبطية</span></h1>
+  <h1 id="title"><img class="hlogo" src="77f43624-5646-42a2-b733-2eec132e9b71.jpg" alt=""><span id="titleText">Coptic Hymns</span><span id="titleAr" class="ar">الألحان القبطية</span></h1>
+  <button class="btn" id="searchBtn" title="Search hymns">&#128269;</button>
   <button class="btn" id="dark" title="Night mode">&#9789;</button>
 </header>
+<div id="sbar"><input id="q" type="search" placeholder="Search hymns… e.g. Tenoweh, Agios" autocomplete="off"><button class="btn" id="sclose" title="Close">&#10005;</button></div>
 
 <main>
   <section id="home">
-    <div class="hero">
-      <img class="logo" src="77f43624-5646-42a2-b733-2eec132e9b71.jpg" alt="">
-      <h2>Coptic Hymns</h2>
-      <div class="har">الألحان القبطية</div>
-      <div class="hs" id="heroStats"></div>
-      <label class="search"><input id="q" type="search" placeholder="Search hymns… e.g. Tenoweh, Agios" autocomplete="off"><span>&#128269;</span></label>
-      <a class="contbtn" id="cont" href="#"></a>
-    </div>
+    <div class="conthold"><a class="contbtn" id="cont" href="#"></a></div>
     <div id="results"></div>
     <div class="sec">Books</div>
     <div class="grid" id="books"></div>
@@ -361,12 +362,15 @@ function showHome(){updCont();
 function route(){const [id,pp]=location.hash.slice(1).split("/");const b=BOOKS.find(x=>x.id===id);if(!b){showHome();return}if(book&&book.id===b.id&&doc){if(pp)goPage(+pp)}else openBook(b,+pp||0)}
 window.addEventListener("hashchange",route);
 let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(rerenderVisible,300)});
-$("heroStats").textContent=`${BOOKS.length} books · ${BOOKS.reduce((s,b)=>s+(TOC[b.id]||[]).length,0)} hymns`;
+function openSearch(){$("sbar").classList.add("open");if(location.hash)goHome();setTimeout(()=>$("q").focus(),50)}
+function closeSearch(){$("sbar").classList.remove("open");$("q").value="";$("results").classList.remove("show");$("results").innerHTML=""}
+$("searchBtn").onclick=()=>{$("sbar").classList.contains("open")?closeSearch():openSearch()};
+$("sclose").onclick=closeSearch;
 $("cont").addEventListener("click",()=>enterLandscape());
 $("q").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();const box=$("results");if(!q){box.classList.remove("show");box.innerHTML="";return}
   const hits=[];for(const b of BOOKS)for(const [p,t] of (TOC[b.id]||[])){if(t.toLowerCase().includes(q)||b.en.toLowerCase().includes(q)||b.ar.includes(q))hits.push([b,p,t])}
   box.innerHTML=hits.length?hits.slice(0,60).map(([b,p,t])=>`<a href="#${b.id}/${p}"><span class="rp">${icon(b.id)}</span><span class="rt">${enAr(t)}<div class="rb">${esc(b.en)} · <span class="ar">${b.ar}</span></div></span><span class="rn">p. ${p}</span></a>`).join(""):'<div class="none">No hymns found.</div>';box.classList.add("show")});
-$("results").addEventListener("click",e=>{if(e.target.closest("a"))enterLandscape()});
+$("results").addEventListener("click",e=>{if(e.target.closest("a")){enterLandscape();setTimeout(closeSearch,0)}});
 route();
 </script>
 </body>
