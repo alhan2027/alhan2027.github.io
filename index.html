@@ -15,7 +15,9 @@ html,body{margin:0}
 body{min-height:100vh}
 body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:18px}
 header{position:sticky;top:0;z-index:20;background:var(--red);color:#fff;display:flex;align-items:center;gap:.5rem;padding:.45rem .7rem;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-header h1{font-size:1.25rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+header h1{font-size:1.25rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;cursor:pointer;display:flex;align-items:center;min-width:0}
+#titleText{overflow:hidden;text-overflow:ellipsis}
+#titleAr{margin-left:auto;padding:0 .6rem;font-size:1.15em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 header h1 .cross{color:var(--gold);margin-inline-end:.35rem}
 .btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;min-width:2.3rem;height:2.3rem;padding:0 .55rem;font:inherit;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .btn:hover{background:rgba(255,255,255,.25)}
@@ -87,7 +89,7 @@ body.reading #rotHint.show~#fab{bottom:3.4rem}
 <header>
   <button class="btn" id="menuBtn" title="Menu">&#9776;</button>
   <a class="btn" id="back" hidden title="Home">&#8962;</a>
-  <h1 id="title"><span class="cross">&#10013;</span><span id="titleText">Coptic Hymns <small class="ar">(الألحان القبطية)</small></span></h1>
+  <h1 id="title"><span class="cross">&#10013;</span><span id="titleText">Coptic Hymns</span><span id="titleAr" class="ar">الألحان القبطية</span></h1>
   <button class="btn" id="dark" title="Night mode">&#9789;</button>
 </header>
 
@@ -258,7 +260,7 @@ function rerenderVisible(){document.querySelectorAll(".page").forEach(el=>{const
 async function openBook(b,startPage){
   book=b;renderToken++;doc=null;document.body.classList.add("reading");updateHint();
   $("home").style.display="none";$("viewer").style.display="block";$("back").hidden=false;
-  $("titleText").innerHTML=`${b.en} <small class="ar">(${b.ar})</small>`;document.title=b.en+" — Coptic Hymns";
+  $("titleText").textContent=b.en;$("titleAr").textContent=b.ar;document.title=b.en+" — Coptic Hymns";
   $("download").href="pdf/"+encodeURIComponent(b.file);
   const pages=$("pages");pages.innerHTML='<div class="msg">Loading…</div>';
   window.scrollTo(0,0);
@@ -285,7 +287,7 @@ async function openBook(b,startPage){
 function showHome(){
   book=null;doc=null;renderToken++;document.body.classList.remove("reading");if(observer)observer.disconnect();
   $("viewer").style.display="none";$("home").style.display="block";$("back").hidden=true;
-  $("titleText").innerHTML='Coptic Hymns <small class="ar">(الألحان القبطية)</small>';document.title="Coptic Hymns";$("pages").innerHTML="";
+  $("titleText").textContent="Coptic Hymns";$("titleAr").textContent="الألحان القبطية";document.title="Coptic Hymns";$("pages").innerHTML="";
 }
 function route(){const [id,pp]=location.hash.slice(1).split("/");const b=BOOKS.find(x=>x.id===id);if(!b){showHome();return}if(book&&book.id===b.id&&doc){if(pp)goPage(+pp)}else openBook(b,+pp||0)}
 window.addEventListener("hashchange",route);
