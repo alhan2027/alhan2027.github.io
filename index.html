@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الألحان القبطية</title>
+<title>Coptic Hymns</title>
 <meta name="theme-color" content="#4f0a0f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -11,8 +11,9 @@
 :root{--red:#4f0a0f;--red2:#a3161f;--gold:#c9a24a;--bg:#f6f1e7;--card:#fffdf8;--ink:#2a1a12;--muted:#7a6a5a;--line:#e4d8c3}
 body.dark{--bg:#15110e;--card:#211b16;--ink:#efe5d6;--muted:#a8998a;--line:#3a3028}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font-family:"Amiri","Traditional Arabic",serif;background:var(--bg);color:var(--ink);font-size:18px}
+html,body{margin:0}
+body{min-height:100vh}
+body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:18px}
 header{position:sticky;top:0;z-index:20;background:var(--red);color:#fff;display:flex;align-items:center;gap:.5rem;padding:.45rem .7rem;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 header h1{font-size:1.25rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 header h1 .cross{color:var(--gold);margin-inline-end:.35rem}
@@ -26,7 +27,9 @@ main{max-width:1100px;margin:0 auto;padding:1rem}
 .book .num svg{width:27px;height:27px}
 .book .num{flex:none;width:2.9rem;height:2.9rem;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid var(--gold)}
 .book .t{font-size:1.2rem;font-weight:700;line-height:1.3}
-.book .s{font-size:.85rem;color:var(--muted);direction:ltr;text-align:right}
+.book .s{font-size:.95rem;color:var(--muted)}
+.ar{font-family:"Amiri","Traditional Arabic",serif;direction:rtl;unicode-bidi:isolate}
+header small.ar{font-size:.75em;opacity:.8;font-weight:400}
 #viewer{display:none}
 .bar{position:sticky;top:3.2rem;z-index:10;background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.4rem .6rem;margin-bottom:.8rem}
 .bar .btn{background:var(--red);border:none}
@@ -42,14 +45,14 @@ main{max-width:1100px;margin:0 auto;padding:1rem}
 footer{display:none;text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem}
 #rotHint{display:none;position:fixed;inset:auto 0 0 0;z-index:30;background:var(--red);color:#fff;text-align:center;padding:.6rem;font-size:1rem}
 body.reading #rotHint.show{display:block}
-#drawer{position:fixed;top:0;right:0;height:100%;width:min(82vw,300px);background:var(--card);z-index:50;transform:translateX(105%);transition:transform .25s ease;box-shadow:-4px 0 18px rgba(0,0,0,.3);display:flex;flex-direction:column}
+#drawer{direction:ltr;text-align:left;font-family:system-ui,sans-serif;position:fixed;top:0;left:0;height:100%;width:min(82vw,300px);background:var(--card);z-index:50;transform:translateX(-105%);transition:transform .25s ease;box-shadow:4px 0 18px rgba(0,0,0,.3);display:flex;flex-direction:column}
 #drawer.open{transform:none}
 #drawer .dh{background:var(--red);color:#fff;padding:.7rem 1rem;font-size:1.15rem;font-weight:700;display:flex;align-items:center;justify-content:space-between}
 #drawer nav{overflow-y:auto;flex:1;padding:.3rem 0}
 #drawer a{display:flex;align-items:center;gap:.6rem;padding:.55rem .6rem;color:var(--ink);text-decoration:none;font-size:1.05rem;flex:1;min-width:0}
 #drawer .row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #drawer .tg{flex:none;width:2.2rem;height:2.2rem;border:none;background:none;color:var(--muted);font-size:1rem;cursor:pointer;transition:transform .2s}
-#drawer .node.open>.row>.tg{transform:rotate(-90deg);color:var(--red)}
+#drawer .node.open>.row>.tg{transform:rotate(90deg);color:var(--red)}
 #drawer .kids{display:none;padding-inline-start:1.1rem;border-inline-start:2px solid var(--gold);margin-inline-start:1.1rem}
 #drawer .node.open>.kids{display:block}
 #drawer a.hy,#drawer a.pt{font-size:.95rem;padding:.4rem .5rem;font-family:system-ui,sans-serif}
@@ -58,7 +61,10 @@ body.reading #rotHint.show{display:block}
 #drawer a .pg{order:-1;color:var(--muted);font-size:.8rem;flex:none;min-width:1.4rem;text-align:center}
 #drawer .kids a{direction:ltr;justify-content:flex-start;text-align:left}
 #drawer .spacer{display:inline-block;width:2.2rem;flex:none}
-#fab{position:fixed;left:.8rem;bottom:1rem;z-index:35;display:none;flex-direction:column;gap:.55rem}
+#drawer small.ar{font-family:"Amiri",serif;font-size:.8em;color:var(--muted);font-weight:400;margin-inline-start:.3em;direction:rtl;unicode-bidi:isolate}
+#drawer a.bk{font-size:1rem}
+#drawer a.bk small.ar{display:block;margin:0;text-align:left}
+#fab{position:fixed;right:.8rem;bottom:1rem;z-index:35;display:none;flex-direction:column;gap:.55rem}
 body.reading #fab{display:flex}
 #fab button{width:3.1rem;height:3.1rem;border-radius:50%;border:2px solid var(--gold);background:var(--red);color:#fff;font-size:1.35rem;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer;opacity:.4;transition:opacity .2s;display:flex;align-items:center;justify-content:center}
 #fab button:hover,#fab button:active{opacity:.95}
@@ -79,10 +85,10 @@ body.reading #rotHint.show~#fab{bottom:3.4rem}
 </head>
 <body>
 <header>
-  <button class="btn" id="menuBtn" title="القائمة">&#9776;</button>
-  <a class="btn" id="back" hidden title="الرئيسية">&#8962;</a>
-  <h1 id="title"><span class="cross">&#10013;</span><span id="titleText">الألحان القبطية</span></h1>
-  <button class="btn" id="dark" title="الوضع الليلي">&#9789;</button>
+  <button class="btn" id="menuBtn" title="Menu">&#9776;</button>
+  <a class="btn" id="back" hidden title="Home">&#8962;</a>
+  <h1 id="title"><span class="cross">&#10013;</span><span id="titleText">Coptic Hymns <small class="ar">(الألحان القبطية)</small></span></h1>
+  <button class="btn" id="dark" title="Night mode">&#9789;</button>
 </header>
 
 <main>
@@ -92,31 +98,31 @@ body.reading #rotHint.show~#fab{bottom:3.4rem}
 
   <section id="viewer">
     <div class="bar">
-      <button class="btn" id="home2" title="الرئيسية">&#8962;</button>
-      <button class="btn" id="prev" title="الصفحة السابقة">&#8594;</button>
-      <span>صفحة</span>
+      <button class="btn" id="home2" title="Home">&#8962;</button>
+      <button class="btn" id="prev" title="Previous page">&#8592;</button>
+      <span>Page</span>
       <input id="pageInput" type="number" min="1" value="1" inputmode="numeric">
       <span id="pageCount"></span>
       <bdi id="hymnName"></bdi>
-      <button class="btn" id="next" title="الصفحة التالية">&#8592;</button>
+      <button class="btn" id="next" title="Next page">&#8594;</button>
       <span class="grow"></span>
-      <button class="btn" id="zoomOut" title="تصغير">&minus;</button>
-      <button class="btn" id="zoomIn" title="تكبير">+</button>
-      <button class="btn" id="full" title="ملء الشاشة">&#9974;</button>
-      <a class="btn" id="download" title="تحميل الكتاب PDF" download>&#11015;</a>
+      <button class="btn" id="zoomOut" title="Zoom out">&minus;</button>
+      <button class="btn" id="zoomIn" title="Zoom in">+</button>
+      <button class="btn" id="full" title="Full screen">&#9974;</button>
+      <a class="btn" id="download" title="Download PDF" download>&#11015;</a>
     </div>
     <div class="pages" id="pages"></div>
   </section>
 </main>
 <div id="scrim"></div>
-<aside id="drawer" aria-label="القائمة">
-  <div class="dh"><span>&#10013; الألحان القبطية</span><button class="btn" id="menuClose" title="إغلاق">&#10005;</button></div>
+<aside id="drawer" aria-label="Menu">
+  <div class="dh"><span>&#10013; Coptic Hymns</span><button class="btn" id="menuClose" title="Close">&#10005;</button></div>
   <nav id="menuList"></nav>
 </aside>
-<div id="rotHint">&#10227; أدر الهاتف للوضع الأفقي لقراءة أوضح</div>
+<div id="rotHint">&#10227; Turn your phone sideways for easier reading</div>
 <div id="fab">
-  <button id="fabRot" title="أفقي / رأسي"><span>&#10227;</span></button>
-  <button id="fabHome" title="الرئيسية">&#8962;</button>
+  <button id="fabRot" title="Landscape / Portrait"><span>&#10227;</span></button>
+  <button id="fabHome" title="Home">&#8962;</button>
 </div>
 <footer>&#10013; الألحان القبطية</footer>
 
@@ -147,10 +153,10 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let zoom=store.get("zoom",1000), doc=null, book=null, observer=null, renderToken=0;
 
-function toArabicDigits(n){return String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d])}
+function toArabicDigits(n){return String(n)} // English numbers everywhere
 
 // Home
-$("books").innerHTML=BOOKS.map(b=>`<a class="book" href="#${b.id}"><div class="num">${icon(b.id)}</div><div><div class="t">${b.ar}</div><div class="s">${b.en}</div></div></a>`).join("");
+$("books").innerHTML=BOOKS.map(b=>`<a class="book" href="#${b.id}"><div class="num">${icon(b.id)}</div><div><div class="t">${b.en}</div><div class="s ar">(${b.ar})</div></div></a>`).join("");
 
 // Dark mode
 if(store.get("dark",false))document.body.classList.add("dark");
@@ -187,12 +193,13 @@ $("fabRot").onclick=()=>{const portraitNow=matchMedia("(orientation:portrait)").
 // Side menu
 function groups(list){const g=[];for(const [p,t] of (list||[])){const base=t.replace(/^\d+\s*/,"").replace(/\s*\(\d+\)$/,"");const last=g[g.length-1];if(last&&last.base===base){last.parts.push(p);last.titles.push(t)}else g.push({base,parts:[p],titles:[t]})}return g}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pg=p=>`<span class="pg">${toArabicDigits(p)}</span>`;
-$("menuList").innerHTML=`<div class="row"><span class="spacer"></span><a href="#" data-id=""><span class="n">&#8962;</span>الرئيسية</a></div>`+BOOKS.map(b=>{
+const pg=p=>`<span class="pg">${p}</span>`;
+const enAr=t=>esc(t).replace(/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u0652\s]*/g,m=>`<small class="ar">(${m.trim()})</small>`);
+$("menuList").innerHTML=`<div class="row"><span class="spacer"></span><a href="#" data-id=""><span class="n">&#8962;</span>Home</a></div>`+BOOKS.map(b=>{
   const kids=groups(TOC[b.id]).map(g=>g.parts.length===1
-    ?`<a class="hy" href="#${b.id}/${g.parts[0]}" data-id="${b.id}" data-p="${g.parts[0]}"><bdi>${esc(g.titles[0])}</bdi>${pg(g.parts[0])}</a>`
-    :`<div class="node"><div class="row"><button class="tg" aria-label="فتح">&#9664;</button><a class="hy" href="#${b.id}/${g.parts[0]}" data-id="${b.id}" data-p="${g.parts[0]}" data-to="${g.parts[g.parts.length-1]}"><bdi>${esc(g.titles[0])}</bdi>${pg(g.parts[0])}</a></div><div class="kids">${g.parts.map((p,i)=>`<a class="pt" href="#${b.id}/${p}" data-id="${b.id}" data-p="${p}"><bdi>${esc(g.titles[i])}</bdi>${pg(p)}</a>`).join("")}</div></div>`).join("");
-  return `<div class="node" data-book="${b.id}"><div class="row"><button class="tg" aria-label="فتح">&#9664;</button><a class="bk" href="#${b.id}" data-id="${b.id}"><span class="n">${icon(b.id)}</span>${b.ar}</a></div><div class="kids">${kids}</div></div>`}).join("");
+    ?`<a class="hy" href="#${b.id}/${g.parts[0]}" data-id="${b.id}" data-p="${g.parts[0]}"><span>${enAr(g.titles[0])}</span>${pg(g.parts[0])}</a>`
+    :`<div class="node"><div class="row"><button class="tg" aria-label="Open">&#9654;</button><a class="hy" href="#${b.id}/${g.parts[0]}" data-id="${b.id}" data-p="${g.parts[0]}" data-to="${g.parts[g.parts.length-1]}"><span>${enAr(g.titles[0])}</span>${pg(g.parts[0])}</a></div><div class="kids">${g.parts.map((p,i)=>`<a class="pt" href="#${b.id}/${p}" data-id="${b.id}" data-p="${p}"><span>${enAr(g.titles[i])}</span>${pg(p)}</a>`).join("")}</div></div>`).join("");
+  return `<div class="node" data-book="${b.id}"><div class="row"><button class="tg" aria-label="Open">&#9654;</button><a class="bk" href="#${b.id}" data-id="${b.id}"><span class="n">${icon(b.id)}</span><span>${esc(b.en)} <small class="ar">(${b.ar})</small></span></a></div><div class="kids">${kids}</div></div>`}).join("");
 function hymnAt(id,p){const t=TOC[id]||[];let name="";for(const [pp,tt] of t){if(pp<=p)name=tt;else break}return name}
 function openMenu(){markActive();const n=book&&document.querySelector(`#menuList .node[data-book="${book.id}"]`);if(n){n.classList.add("open");const a=n.querySelector("a.active:not(.bk)")||n,nav=$("menuList");setTimeout(()=>{nav.scrollTop+=a.getBoundingClientRect().top-nav.getBoundingClientRect().top-nav.clientHeight/3},260)}$("drawer").classList.add("open");$("scrim").classList.add("open")}
 function closeMenu(){$("drawer").classList.remove("open");$("scrim").classList.remove("open")}
@@ -200,9 +207,9 @@ function markActive(){const id=book?book.id:"";const p=doc?currentPage():0;docum
 $("menuBtn").onclick=openMenu;$("menuClose").onclick=closeMenu;$("scrim").onclick=closeMenu;
 $("menuList").addEventListener("click",e=>{const t=e.target.closest(".tg");if(t){t.closest(".node").classList.toggle("open");return}const a=e.target.closest("a");if(!a)return;closeMenu();if(a.dataset.id){enterLandscape()}else{e.preventDefault();goHome()}});
 let tx=null,ty=0,fromEdge=false;
-document.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;fromEdge=tx>innerWidth-28},{passive:true});
+document.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;fromEdge=tx<28},{passive:true});
 document.addEventListener("touchend",e=>{if(tx===null||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);
-  if(dy<60){const open=$("drawer").classList.contains("open");if(!open&&fromEdge&&dx<-50)openMenu();else if(open&&dx>60)closeMenu()}tx=null},{passive:true});
+  if(dy<60){const open=$("drawer").classList.contains("open");if(!open&&fromEdge&&dx>50)openMenu();else if(open&&dx<-60)closeMenu()}tx=null},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 
 function applyZoom(){document.documentElement.style.setProperty("--pw",zoom+"px")}
@@ -228,7 +235,7 @@ $("next").onclick=()=>goPage(currentPage()+1);
 $("pageInput").onchange=e=>goPage(+e.target.value);
 let scrollTimer;
 window.addEventListener("scroll",()=>{if(!doc)return;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{const p=currentPage();$("pageInput").value=p;if(book){store.set("pos_"+book.id,p);$("hymnName").textContent=hymnAt(book.id,p)}},120)});
-document.addEventListener("keydown",e=>{if(!doc||e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft"||e.key==="PageDown"){e.preventDefault();goPage(currentPage()+1)}if(e.key==="ArrowRight"||e.key==="PageUp"){e.preventDefault();goPage(currentPage()-1)}});
+document.addEventListener("keydown",e=>{if(!doc||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();goPage(currentPage()+1)}if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();goPage(currentPage()-1)}});
 
 async function renderPage(el){
   if(!doc)return;
@@ -251,16 +258,16 @@ function rerenderVisible(){document.querySelectorAll(".page").forEach(el=>{const
 async function openBook(b,startPage){
   book=b;renderToken++;doc=null;document.body.classList.add("reading");updateHint();
   $("home").style.display="none";$("viewer").style.display="block";$("back").hidden=false;
-  $("titleText").textContent=b.ar;document.title=b.ar+" — الألحان القبطية";
+  $("titleText").innerHTML=`${b.en} <small class="ar">(${b.ar})</small>`;document.title=b.en+" — Coptic Hymns";
   $("download").href="pdf/"+encodeURIComponent(b.file);
-  const pages=$("pages");pages.innerHTML='<div class="msg">جارٍ التحميل…</div>';
+  const pages=$("pages");pages.innerHTML='<div class="msg">Loading…</div>';
   window.scrollTo(0,0);
   const token=renderToken;
   try{
     const d=await pdfjsLib.getDocument("pdf/"+encodeURIComponent(b.file)).promise;
     if(token!==renderToken)return;
     doc=d;
-    $("pageCount").textContent="من "+toArabicDigits(doc.numPages);
+    $("pageCount").textContent="of "+doc.numPages;
     $("pageInput").max=doc.numPages;
     pages.innerHTML="";
     if(observer)observer.disconnect();
@@ -273,12 +280,12 @@ async function openBook(b,startPage){
     const target=startPage||store.get("pos_"+b.id,1);
     $("hymnName").textContent=hymnAt(b.id,target);
     if(target>1)setTimeout(()=>goPage(target),300);
-  }catch(err){pages.innerHTML='<div class="msg">تعذّر فتح الكتاب.</div>';console.error(err)}
+  }catch(err){pages.innerHTML='<div class="msg">Could not open the book.</div>';console.error(err)}
 }
 function showHome(){
   book=null;doc=null;renderToken++;document.body.classList.remove("reading");if(observer)observer.disconnect();
   $("viewer").style.display="none";$("home").style.display="block";$("back").hidden=true;
-  $("titleText").textContent="الألحان القبطية";document.title="الألحان القبطية";$("pages").innerHTML="";
+  $("titleText").innerHTML='Coptic Hymns <small class="ar">(الألحان القبطية)</small>';document.title="Coptic Hymns";$("pages").innerHTML="";
 }
 function route(){const [id,pp]=location.hash.slice(1).split("/");const b=BOOKS.find(x=>x.id===id);if(!b){showHome();return}if(book&&book.id===b.id&&doc){if(pp)goPage(+pp)}else openBook(b,+pp||0)}
 window.addEventListener("hashchange",route);
