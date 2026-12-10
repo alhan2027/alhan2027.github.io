@@ -41,12 +41,23 @@ main{max-width:1100px;margin:0 auto;padding:1rem}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem}
 #rotHint{display:none;position:fixed;inset:auto 0 0 0;z-index:30;background:var(--red);color:#fff;text-align:center;padding:.6rem;font-size:1rem}
 body.reading #rotHint.show{display:block}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(82vw,300px);background:var(--card);z-index:50;transform:translateX(105%);transition:transform .25s ease;box-shadow:-4px 0 18px rgba(0,0,0,.3);display:flex;flex-direction:column}
+#drawer.open{transform:none}
+#drawer .dh{background:var(--red);color:#fff;padding:.7rem 1rem;font-size:1.15rem;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+#drawer nav{overflow-y:auto;flex:1;padding:.3rem 0}
+#drawer a{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-size:1.05rem}
+#drawer a .n{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem;border:2px solid var(--gold)}
+#drawer a.active{background:var(--line);font-weight:700}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:45;opacity:0;pointer-events:none;transition:opacity .25s}
+#scrim.open{opacity:1;pointer-events:auto}
+@media (orientation:landscape) and (max-height:500px){#drawer a{padding:.4rem 1rem}#drawer .dh{padding:.4rem 1rem}}
 @media (orientation:landscape) and (max-height:500px){header{padding:.2rem .5rem}header h1{font-size:1rem}.btn{height:2rem;min-width:2rem}.bar{top:2.5rem;padding:.25rem .4rem;margin-bottom:.4rem}.bar select,.bar input{height:2rem}main{padding:.3rem}body.reading footer{display:none}}
 @media (max-width:600px){body{font-size:16px}main{padding:.6rem}.bar{top:3rem}}
 </style>
 </head>
 <body>
 <header>
+  <button class="btn" id="menuBtn" title="القائمة">&#9776;</button>
   <a class="btn" id="back" hidden title="الرئيسية">&#8962;</a>
   <h1 id="title"><span class="cross">&#10013;</span><span id="titleText">الألحان القبطية</span></h1>
   <button class="btn" id="dark" title="الوضع الليلي">&#9789;</button>
@@ -74,6 +85,11 @@ body.reading #rotHint.show{display:block}
     <div class="pages" id="pages"></div>
   </section>
 </main>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="القائمة">
+  <div class="dh"><span>&#10013; الألحان القبطية</span><button class="btn" id="menuClose" title="إغلاق">&#10005;</button></div>
+  <nav id="menuList"></nav>
+</aside>
 <div id="rotHint">&#10227; أدر الهاتف للوضع الأفقي لقراءة أوضح</div>
 <footer>&#10013; الألحان القبطية</footer>
 
@@ -127,6 +143,20 @@ const goHome=()=>{leaveLandscape();location.hash=""};
 $("title").onclick=goHome;
 $("back").onclick=goHome;
 $("home2").onclick=goHome;
+
+// Side menu
+$("menuList").innerHTML=`<a href="#" data-id=""><span class="n">&#8962;</span>الرئيسية</a>`+BOOKS.map(b=>`<a href="#${b.id}" data-id="${b.id}"><span class="n">${toArabicDigits(+b.id)}</span>${b.ar}</a>`).join("");
+function openMenu(){markActive();$("drawer").classList.add("open");$("scrim").classList.add("open")}
+function closeMenu(){$("drawer").classList.remove("open");$("scrim").classList.remove("open")}
+function markActive(){const id=location.hash.slice(1);document.querySelectorAll("#menuList a").forEach(a=>a.classList.toggle("active",a.dataset.id===id))}
+$("menuBtn").onclick=openMenu;$("menuClose").onclick=closeMenu;$("scrim").onclick=closeMenu;
+$("menuList").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;closeMenu();if(a.dataset.id){enterLandscape()}else{e.preventDefault();goHome()}});
+let tx=null,ty=0,fromEdge=false;
+document.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;fromEdge=tx>innerWidth-28},{passive:true});
+document.addEventListener("touchend",e=>{if(tx===null||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);
+  if(dy<60){const open=$("drawer").classList.contains("open");if(!open&&fromEdge&&dx<-50)openMenu();else if(open&&dx>60)closeMenu()}tx=null},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+window.addEventListener("hashchange",markActive);
 
 function applyZoom(){document.documentElement.style.setProperty("--pw",zoom+"px")}
 applyZoom();
