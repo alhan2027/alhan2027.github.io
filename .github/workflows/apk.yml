@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "*.jpg"
       - "pdf/**"
       - ".github/workflows/apk.yml"
 
@@ -74,6 +75,108 @@ jobs:
               m=Image.new("L",(px,px),0); ImageDraw.Draw(m).ellipse((0,0,px-1,px-1),fill=255)
               rd=sq.copy(); rd.putalpha(m); rd.save(f"android/app/src/main/res/mipmap-{d}/ic_launcher_round.png")
           PY
+
+      - name: Offline Windows version
+        run: |
+          python3 - <<'PY'
+          import base64, glob, os, re, shutil
+          from PIL import Image
+          W="android/app/src/main/assets/www"; O="win/Coptic Hymns"
+          os.makedirs(O+"/pdfdata", exist_ok=True)
+          shutil.copytree(W+"/lib", O+"/lib"); shutil.copytree(W+"/fonts", O+"/fonts")
+          jpg=sorted(glob.glob("*.jpg"))[0]; shutil.copy(jpg, O+"/icon.jpg")
+          h=open(W+"/index.html",encoding="utf-8").read()
+          for bid,f in re.findall(r'\{id:"(\d\d)", file:"([^"]+)"',h):
+              b=base64.b64encode(open(W+"/pdf/"+f,"rb").read()).decode()
+              open(f"{O}/pdfdata/{bid}.js","w").write(f'window.__pdf&&window.__pdf("{bid}","{b}");')
+          def r(a,b):
+              global h
+              assert h.count(a)==1, a[:60]
+              h=h.replace(a,b)
+          h=h.replace(os.path.basename(jpg),"icon.jpg")
+          h=h.replace('<link rel="manifest" href="manifest.json">\n','')
+          r('<script src="lib/pdf.min.js"></script>','<script src="lib/pdf.min.js"></script>\n<script src="lib/pdf.worker.min.js"></script>')
+          r('const d=await pdfjsLib.getDocument("pdf/"+encodeURIComponent(b.file)).promise;','const d=await pdfjsLib.getDocument({data:await loadBook(b.id)}).promise;')
+          r('async function openBook(b,startPage){','const _pdfCache={};\nfunction loadBook(id){return new Promise((res,rej)=>{if(_pdfCache[id])return res(_pdfCache[id].slice());\n  window.__pdf=(k,b64)=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);_pdfCache[k]=u};\n  const sc=document.createElement("script");sc.src="pdfdata/"+id+".js";sc.onload=()=>_pdfCache[id]?res(_pdfCache[id].slice()):rej(new Error("no data"));sc.onerror=rej;document.head.appendChild(sc)})}\nasync function openBook(b,startPage){')
+          r('if(inApp){$("download").style.display="none";$("full").style.display="none"}','$("download").style.display="none";if(inApp){$("full").style.display="none"}')
+          open(O+"/index.html","w",encoding="utf-8").write(h)
+          im=Image.open(jpg).convert("RGBA"); s=min(im.size)
+          im=im.crop(((im.width-s)//2,(im.height-s)//2,(im.width+s)//2,(im.height+s)//2))
+          im.save(O+"/CopticHymns.ico",sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
+          bat=["@echo off",
+               'rem Creates a "Coptic Hymns" shortcut on your Desktop that opens this offline copy.',
+               'set "DIR=%~dp0"',
+               "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$d=[Environment]::GetFolderPath('Desktop'); $s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d 'Coptic Hymns.lnk')); $s.TargetPath='%DIR%index.html'; $s.IconLocation='%DIR%CopticHymns.ico'; $s.WorkingDirectory='%DIR%'; $s.Description='Coptic Hymns - offline'; $s.Save()\"",
+               "echo.",'echo  The "Coptic Hymns" shortcut is now on your Desktop.',"echo  Keep this folder where it is - the shortcut opens it from here.","echo.","pause"]
+          open(O+"/Create Desktop Shortcut.bat","w",newline="").write("\r\n".join(bat)+"\r\n")
+          rd=["Coptic Hymns - offline version for Windows","",
+              '1. Put this "Coptic Hymns" folder where you want to keep it (for example Documents or D:\\).',
+              '2. Double-click "Create Desktop Shortcut.bat" once.',
+              '3. Open "Coptic Hymns" from your Desktop. It opens in your browser (Chrome or Edge) and needs no internet.',"",
+              'If you move the folder later, run "Create Desktop Shortcut.bat" again.']
+          open(O+"/README.txt","w",newline="").write("\r\n".join(rd)+"\r\n")
+          PY
+          cat > single.py <<'PY'
+          # Turns the offline "Coptic Hymns" folder into ONE self-contained HTML file.
+          import base64, re, sys, os
+          src, out = sys.argv[1], sys.argv[2]
+          h = open(os.path.join(src, "index.html"), encoding="utf-8").read()
+          def b64(p): return base64.b64encode(open(os.path.join(src, p), "rb").read()).decode()
+          def js(p): return open(os.path.join(src, p), encoding="utf-8").read().replace("</script", "<\\/script")
+          def r(a, b):
+              global h
+              assert h.count(a) == 1, (h.count(a), a[:60])
+              h = h.replace(a, b)
+          # pdf.js + worker inline (worker runs on the main thread)
+          r('<script src="lib/pdf.min.js"></script>\n<script src="lib/pdf.worker.min.js"></script>',
+            "<script>" + js("lib/pdf.min.js") + "</script>\n<script>" + js("lib/pdf.worker.min.js") + "</script>")
+          h = h.replace('pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";', '')
+          # fonts and icon as data
+          for f in re.findall(r"url\((fonts/[^)]+\.woff2)\)", h):
+              h = h.replace("url(%s)" % f, "url(data:font/woff2;base64,%s)" % b64(f))
+          h = h.replace('"icon.jpg"', '"data:image/jpeg;base64,%s"' % b64("icon.jpg"))
+          # books stored inside the page, decoded only when opened
+          blocks = []
+          for fn in sorted(os.listdir(os.path.join(src, "pdfdata"))):
+              bid = fn[:-3]
+              m = re.search(r'window\.__pdf\("%s","([A-Za-z0-9+/=]+)"\)' % bid, open(os.path.join(src, "pdfdata", fn)).read())
+              blocks.append('<script type="application/octet-stream" id="pdf-%s">%s</script>' % (bid, m.group(1)))
+          r('''  const sc=document.createElement("script");sc.src="pdfdata/"+id+".js";sc.onload=()=>_pdfCache[id]?res(_pdfCache[id].slice()):rej(new Error("no data"));sc.onerror=rej;document.head.appendChild(sc)})}''',
+            '''  const el=document.getElementById("pdf-"+id);if(!el)return rej(new Error("no data"));window.__pdf(id,el.textContent.trim());res(_pdfCache[id].slice())})}''')
+          r("</body>", "\n".join(blocks) + "\n</body>")
+          assert "lib/" not in h and "fonts/" not in h and "icon.jpg" not in h and "pdfdata/" not in h
+          open(out, "w", encoding="utf-8").write(h)
+          print(out, round(os.path.getsize(out) / 1048576, 1), "MB")
+          PY
+          python3 single.py "win/Coptic Hymns" CopticHymns-Offline.html
+          cat > pack.py <<'PY'
+          # Builds the "Coptic Hymns" folder: one HTML file + icon + desktop-shortcut maker, then zips it.
+          import os, shutil, sys, zipfile
+          single, ico, out_zip = sys.argv[1], sys.argv[2], sys.argv[3]
+          D = os.path.join(os.path.dirname(os.path.abspath(out_zip)), "pack", "Coptic Hymns")
+          shutil.rmtree(os.path.dirname(D), ignore_errors=True); os.makedirs(D)
+          shutil.copy(single, os.path.join(D, "Coptic Hymns.html"))
+          shutil.copy(ico, os.path.join(D, "CopticHymns.ico"))
+          bat = ["@echo off",
+                 'rem Creates a "Coptic Hymns" shortcut on your Desktop that opens this offline copy.',
+                 'set "DIR=%~dp0"',
+                 "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$d=[Environment]::GetFolderPath('Desktop'); $s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d 'Coptic Hymns.lnk')); $s.TargetPath='%DIR%Coptic Hymns.html'; $s.IconLocation='%DIR%CopticHymns.ico'; $s.WorkingDirectory='%DIR%'; $s.Description='Coptic Hymns - offline'; $s.Save()\"",
+                 "echo.", 'echo  The "Coptic Hymns" shortcut is now on your Desktop.',
+                 "echo  Keep this folder where it is - the shortcut opens it from here.", "echo.", "pause"]
+          open(os.path.join(D, "Create Desktop Shortcut.bat"), "w", newline="").write("\r\n".join(bat) + "\r\n")
+          rd = ["Coptic Hymns - offline (no internet needed)", "",
+                '1. Put this "Coptic Hymns" folder where you want to keep it (for example Documents or D:\\).',
+                '2. Double-click "Create Desktop Shortcut.bat" once.',
+                '3. Open "Coptic Hymns" from your Desktop. It opens in Chrome or Edge.', "",
+                'Everything is inside the one file "Coptic Hymns.html".',
+                'If you move the folder later, run "Create Desktop Shortcut.bat" again.']
+          open(os.path.join(D, "README.txt"), "w", newline="").write("\r\n".join(rd) + "\r\n")
+          with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+              for f in sorted(os.listdir(D)):
+                  z.write(os.path.join(D, f), "Coptic Hymns/" + f)
+          print(out_zip, round(os.path.getsize(out_zip) / 1048576, 1), "MB", sorted(os.listdir(D)))
+          PY
+          python3 pack.py CopticHymns-Offline.html "win/Coptic Hymns/CopticHymns.ico" CopticHymns-Offline.zip
 
       - name: Android project
         run: |
@@ -211,13 +314,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: CopticHymns-apk
-          path: CopticHymns.apk
+          path: |
+            CopticHymns.apk
+            CopticHymns-Offline.zip
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
           name: Coptic Hymns v1.${{ github.run_number }}
-          body: Offline Android app — all 11 hymn books inside. Download CopticHymns.apk and open it on your phone to install.
-          files: CopticHymns.apk
+          body: |
+            Works fully offline — all 11 hymn books inside.
+            - Android: download CopticHymns.apk and open it on your phone to install.
+            - Computer: download CopticHymns-Offline.zip, unzip it, and run "Create Desktop Shortcut.bat" once (no internet needed).
+          files: |
+            CopticHymns.apk
+            CopticHymns-Offline.zip
           make_latest: true
