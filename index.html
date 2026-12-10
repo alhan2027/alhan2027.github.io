@@ -45,9 +45,27 @@ body.reading #rotHint.show{display:block}
 #drawer.open{transform:none}
 #drawer .dh{background:var(--red);color:#fff;padding:.7rem 1rem;font-size:1.15rem;font-weight:700;display:flex;align-items:center;justify-content:space-between}
 #drawer nav{overflow-y:auto;flex:1;padding:.3rem 0}
-#drawer a{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-size:1.05rem}
+#drawer a{display:flex;align-items:center;gap:.6rem;padding:.55rem .6rem;color:var(--ink);text-decoration:none;font-size:1.05rem;flex:1;min-width:0}
+#drawer .row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+#drawer .tg{flex:none;width:2.2rem;height:2.2rem;border:none;background:none;color:var(--muted);font-size:1rem;cursor:pointer;transition:transform .2s}
+#drawer .node.open>.row>.tg{transform:rotate(-90deg);color:var(--red)}
+#drawer .kids{display:none;padding-inline-start:1.1rem;border-inline-start:2px solid var(--gold);margin-inline-start:1.1rem}
+#drawer .node.open>.kids{display:block}
+#drawer a.hy,#drawer a.pt{font-size:.95rem;padding:.4rem .5rem;font-family:system-ui,sans-serif}
+#drawer .kids>a.hy,#drawer .kids>a.pt{border-bottom:1px dashed var(--line)}
+#drawer a.pt{color:var(--muted);font-size:.88rem}
+#drawer a .pg{margin-inline-start:auto;color:var(--muted);font-size:.8rem;flex:none}
+#drawer .spacer{display:inline-block;width:2.2rem;flex:none}
+#fab{position:fixed;left:.8rem;bottom:1rem;z-index:35;display:none;flex-direction:column;gap:.55rem}
+body.reading #fab{display:flex}
+#fab button{width:3.1rem;height:3.1rem;border-radius:50%;border:2px solid var(--gold);background:var(--red);color:#fff;font-size:1.35rem;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;opacity:.9;display:flex;align-items:center;justify-content:center}
+#fab button:active{transform:scale(.93)}
+#fab #fabRot span{display:inline-block;transition:transform .25s}
+body.reading #rotHint.show~#fab{bottom:3.4rem}
+@media (orientation:landscape) and (max-height:500px){#fab button{width:2.7rem;height:2.7rem;font-size:1.15rem}#fab{bottom:.6rem}}
+#hymnName{font-family:system-ui,sans-serif;font-size:.9rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 #drawer a .n{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem;border:2px solid var(--gold)}
-#drawer a.active{background:var(--line);font-weight:700}
+#drawer a.active{background:var(--line);font-weight:700;border-radius:6px}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:45;opacity:0;pointer-events:none;transition:opacity .25s}
 #scrim.open{opacity:1;pointer-events:auto}
 @media (orientation:landscape) and (max-height:500px){#drawer a{padding:.4rem 1rem}#drawer .dh{padding:.4rem 1rem}}
@@ -75,6 +93,7 @@ body.reading #rotHint.show{display:block}
       <span>صفحة</span>
       <input id="pageInput" type="number" min="1" value="1" inputmode="numeric">
       <span id="pageCount"></span>
+      <bdi id="hymnName"></bdi>
       <button class="btn" id="next" title="الصفحة التالية">&#8592;</button>
       <span class="grow"></span>
       <button class="btn" id="zoomOut" title="تصغير">&minus;</button>
@@ -91,6 +110,10 @@ body.reading #rotHint.show{display:block}
   <nav id="menuList"></nav>
 </aside>
 <div id="rotHint">&#10227; أدر الهاتف للوضع الأفقي لقراءة أوضح</div>
+<div id="fab">
+  <button id="fabRot" title="أفقي / رأسي"><span>&#10227;</span></button>
+  <button id="fabHome" title="الرئيسية">&#8962;</button>
+</div>
 <footer>&#10013; الألحان القبطية</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -109,6 +132,8 @@ const BOOKS = [
   {id:"15", file:"15 Apostles.pdf",       ar:"ألحان عيد الرسل",       en:"Apostles"},
   {id:"16", file:"16 Glorification.pdf",  ar:"ألحان التماجيد",        en:"Glorification"}
 ];
+// Hymn index (from the PDF bookmarks): [page, title]
+const TOC = {"03":[[1,"Elqarabeen"],[2,"Efnooty nai nan"],[3,"The hymn of blessing (1)"],[4,"The hymn of blessing (2)"],[5,"The hymn of blessing (3)"],[6,"The hymn of blessing (4)"],[7,"The hymn of blessing (5)"],[8,"Ees Pateer (1)"],[9,"Ees Pateer (2)"],[10,"Twbh hina (1)"],[11,"Twbh hina (2)"],[12,"مقدمة القراءات الكنسيّة"],[13,"Sw"],[14,"Nisavev teero"],[15,"Tai Shori"],[16,"e aghapy"],[17,"Praxis Response (Long)"],[18,"Aspazestai 1"],[19,"Aspazestai 2"],[20,"The Vatos Aspasmos"],[21,"Pinishtee (minor)"],[22,"Pinishtee (major) (1)"],[23,"Pinishtee (major) (2)"],[24,"الترحيم الكبير"],[25,"Ps 150 (comm.- Sanawy)"]],"05":[[1,"Ally Al3asr"],[2,"Aretenthonty"],[3,"Al sherat - Koiak (1)"],[4,"Al sherat - Koiak (2)"],[5,"Al sherat - Koiak (3)"],[6,"Tenoweh ensok - Koiak (1)"],[7,"Tenoweh ensok - Koiak (2)"],[8,"Tenoweh ensok - Koiak (3)"],[9,"Ps. Response (Koiak)"],[10,"Comm. Koiak"],[11,"Ps 150 (Comm. Koiak)"],[12,"Ke neen (Comm. Koiak)"]],"06":[[1,"Tenoweh ensok (Farayhi)"],[2,"Alsheerat (Farayhi)"],[3,"The First of the Seven Tunes"],[4,"Epooro (Farayhi)"],[5,"Ally Alqorban"],[6,"Syngary (Nativity)"],[7,"All. (Comm. Farayhi)"],[8,"Ps 150 (Comm. Farayhi)"]],"07":[[1,"Tenoweh ensok (Farayhi)"],[2,"Alsheerat (Farayhi)"],[3,"The First of the Seven Tunes"],[4,"Epooro (Farayhi)"],[5,"Ally Alqorban"],[6,"Ooran Enshooshoo (1)"],[7,"Ooran Enshooshoo (2)"],[8,"Syngary (Nativity)"],[9,"All. (Comm. Farayhi)"],[10,"Ps 150 (Comm. Farayhi)"]],"10":[[1,"Hymns' Table"],[2,"Ethvai tee"],[3,"Agios"],[4,"Ke eeper too"],[5,"Intro & conclusion of the homily"],[6,"Pekethronos"],[7,"Avchnon"],[8,"Fai etafenf"],[9,"Praxewn 1"],[10,"Praxewn 2"],[11,"Praxewn 3"],[12,"Taishoree"],[13,"Tee epistolee"],[14,"O Monogenees 1"],[15,"O Monogenees 2 (Gk)"],[16,"O Monogenees 2 (Cop)"],[17,"Kerieleyso n (long & short)"],[18,"Teeshoree"],[19,"Gholghotha (1)"],[20,"Gholghotha (2)"],[21,"Gholghotha (3)"],[22,"The Exposition"]],"11":[[1,"Anok pe pi kojy (1)"],[2,"Anok pe pi kojy (2)"],[3,"Apocalypse (1)"],[4,"Apocalypse (2)"],[5,"Apocalypse (3)"],[6,"Elahee Elahee (1)"],[7,"Elahee Elahee (2)"],[8,"Elahee Elahee (3)"],[9,"Elahee Elahee (4)"],[10,"Elahee Elahee (5)"]],"12":[[1,"Tenoweh ensok (Farayhi)"],[2,"Alsheerat (Farayhi)"],[3,"The First of the Seven Tunes"],[4,"Epooro (Farayhi)"],[5,"Ally Alqorban"],[6,"W neem nay"],[7,"Ya kollasofoof"],[8,"Khristos anestee (Gk)"],[9,"Khristos anestee (Cop)"],[10,"Ton seena (Gk)"],[11,"Ton seena (Cop)"],[12,"Too litho (Gk)"],[13,"Too litho (Cop)"],[14,"Piekhristos aftonf (Resurrection)"],[15,"Syngary (Resurrection)"],[16,"All. (Comm. Farayhi)"],[17,"Ps 150 (Comm. Farayhi)"],[18,"Kata neekhoros (Comm)"]],"13":[[1,"Tenoweh ensok (Farayhi)"],[2,"Alsheerat (Farayhi)"],[3,"Epooro (Farayhi)"],[4,"Afrek etfae"],[5,"Khristos anelifthee (Gk)"],[6,"Khristos anelifthee (Cop)"],[7,"Piekhristos aftonf (Ascension)"],[8,"Mazmoor Eltawzee"]],"14":[[1,"Tenoweh ensok (Farayhi)"],[2,"Alsheerat (Farayhi)"],[3,"Pi epnevma (1)"],[4,"Pi epnevma (2)"],[5,"Epooro (Farayhi)"],[6,"W neem nay"],[7,"Ya kollasofoof"],[8,"Khristos anelifthee (Gk)"],[9,"Khristos anelifthee (Cop)"],[10,"Piekhristos aftonf (Penticost)"],[11,"Mazmoor Eltawzee"]],"15":[[1,"Ondwse"]],"16":[[1,"Se meghalo & Aripresvevin"],[2,"A pekran"],[3,"A taiparthenos"]]};
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 const $=id=>document.getElementById(id);
@@ -125,17 +150,23 @@ if(store.get("dark",false))document.body.classList.add("dark");
 $("dark").onclick=()=>{document.body.classList.toggle("dark");store.set("dark",document.body.classList.contains("dark"))};
 
 const isPhone=()=>matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<=820;
+let orientPref=store.get("orient","landscape");
 async function enterLandscape(){
   if(!isPhone())return;
+  if(orientPref==="portrait"){await lockOrient("portrait");return}
   try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:"hide"})}catch(e){}
-  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape")}catch(e){}
+  await lockOrient("landscape");
+}
+async function lockOrient(o){
+  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:"hide"})}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock(o)}catch(e){}
   updateHint();
 }
 async function leaveLandscape(){
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
   try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}
 }
-function updateHint(){$("rotHint").classList.toggle("show",isPhone()&&matchMedia("(orientation:portrait)").matches)}
+function updateHint(){$("rotHint").classList.toggle("show",isPhone()&&orientPref==="landscape"&&matchMedia("(orientation:portrait)").matches);$("fabRot").firstChild.style.transform=matchMedia("(orientation:portrait)").matches?"rotate(90deg)":"none"}
 matchMedia("(orientation:portrait)").addEventListener("change",()=>{updateHint();setTimeout(rerenderVisible,300)});
 $("books").addEventListener("click",e=>{if(e.target.closest(".book"))enterLandscape()});
 $("rotHint").onclick=enterLandscape;
@@ -143,20 +174,29 @@ const goHome=()=>{leaveLandscape();location.hash=""};
 $("title").onclick=goHome;
 $("back").onclick=goHome;
 $("home2").onclick=goHome;
+$("fabHome").onclick=goHome;
+$("fabRot").onclick=()=>{const portraitNow=matchMedia("(orientation:portrait)").matches;orientPref=portraitNow?"landscape":"portrait";store.set("orient",orientPref);const p=book&&doc?currentPage():0;lockOrient(orientPref).then(()=>{if(p)setTimeout(()=>goPage(p),450)})};
 
 // Side menu
-$("menuList").innerHTML=`<a href="#" data-id=""><span class="n">&#8962;</span>الرئيسية</a>`+BOOKS.map(b=>`<a href="#${b.id}" data-id="${b.id}"><span class="n">${toArabicDigits(+b.id)}</span>${b.ar}</a>`).join("");
-function openMenu(){markActive();$("drawer").classList.add("open");$("scrim").classList.add("open")}
+function groups(list){const g=[];for(const [p,t] of (list||[])){const base=t.replace(/\s*\(\d+\)$/,"");const last=g[g.length-1];if(last&&last.base===base)last.parts.push(p);else g.push({base,parts:[p]})}return g}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pg=p=>`<span class="pg">${toArabicDigits(p)}</span>`;
+$("menuList").innerHTML=`<div class="row"><span class="spacer"></span><a href="#" data-id=""><span class="n">&#8962;</span>الرئيسية</a></div>`+BOOKS.map(b=>{
+  const kids=groups(TOC[b.id]).map(g=>g.parts.length===1
+    ?`<a class="hy" href="#${b.id}/${g.parts[0]}" data-id="${b.id}" data-p="${g.parts[0]}"><bdi>${esc(g.base)}</bdi>${pg(g.parts[0])}</a>`
+    :`<div class="node"><div class="row"><button class="tg" aria-label="فتح">&#9664;</button><a class="hy" href="#${b.id}/${g.parts[0]}" data-id="${b.id}" data-p="${g.parts[0]}" data-to="${g.parts[g.parts.length-1]}"><bdi>${esc(g.base)}</bdi>${pg(g.parts[0])}</a></div><div class="kids">${g.parts.map((p,i)=>`<a class="pt" href="#${b.id}/${p}" data-id="${b.id}" data-p="${p}">الجزء ${toArabicDigits(i+1)}${pg(p)}</a>`).join("")}</div></div>`).join("");
+  return `<div class="node" data-book="${b.id}"><div class="row"><button class="tg" aria-label="فتح">&#9664;</button><a class="bk" href="#${b.id}" data-id="${b.id}"><span class="n">${toArabicDigits(+b.id)}</span>${b.ar}</a></div><div class="kids">${kids}</div></div>`}).join("");
+function hymnAt(id,p){const t=TOC[id]||[];let name="";for(const [pp,tt] of t){if(pp<=p)name=tt;else break}return name}
+function openMenu(){markActive();const n=book&&document.querySelector(`#menuList .node[data-book="${book.id}"]`);if(n){n.classList.add("open");const a=n.querySelector("a.active:not(.bk)")||n,nav=$("menuList");setTimeout(()=>{nav.scrollTop+=a.getBoundingClientRect().top-nav.getBoundingClientRect().top-nav.clientHeight/3},260)}$("drawer").classList.add("open");$("scrim").classList.add("open")}
 function closeMenu(){$("drawer").classList.remove("open");$("scrim").classList.remove("open")}
-function markActive(){const id=location.hash.slice(1);document.querySelectorAll("#menuList a").forEach(a=>a.classList.toggle("active",a.dataset.id===id))}
+function markActive(){const id=book?book.id:"";const p=doc?currentPage():0;document.querySelectorAll("#menuList a").forEach(a=>{let on=a.dataset.id===id;if(on&&a.dataset.p){const from=+a.dataset.p,to=+(a.dataset.to||a.dataset.p);on=p>=from&&p<=to}else if(on&&!a.classList.contains("bk"))on=id==="";a.classList.toggle("active",on)})}
 $("menuBtn").onclick=openMenu;$("menuClose").onclick=closeMenu;$("scrim").onclick=closeMenu;
-$("menuList").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;closeMenu();if(a.dataset.id){enterLandscape()}else{e.preventDefault();goHome()}});
+$("menuList").addEventListener("click",e=>{const t=e.target.closest(".tg");if(t){t.closest(".node").classList.toggle("open");return}const a=e.target.closest("a");if(!a)return;closeMenu();if(a.dataset.id){enterLandscape()}else{e.preventDefault();goHome()}});
 let tx=null,ty=0,fromEdge=false;
 document.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;fromEdge=tx>innerWidth-28},{passive:true});
 document.addEventListener("touchend",e=>{if(tx===null||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);
   if(dy<60){const open=$("drawer").classList.contains("open");if(!open&&fromEdge&&dx<-50)openMenu();else if(open&&dx>60)closeMenu()}tx=null},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
-window.addEventListener("hashchange",markActive);
 
 function applyZoom(){document.documentElement.style.setProperty("--pw",zoom+"px")}
 applyZoom();
@@ -180,7 +220,7 @@ $("prev").onclick=()=>goPage(currentPage()-1);
 $("next").onclick=()=>goPage(currentPage()+1);
 $("pageInput").onchange=e=>goPage(+e.target.value);
 let scrollTimer;
-window.addEventListener("scroll",()=>{if(!doc)return;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{const p=currentPage();$("pageInput").value=p;if(book)store.set("pos_"+book.id,p)},120)});
+window.addEventListener("scroll",()=>{if(!doc)return;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{const p=currentPage();$("pageInput").value=p;if(book){store.set("pos_"+book.id,p);$("hymnName").textContent=hymnAt(book.id,p)}},120)});
 document.addEventListener("keydown",e=>{if(!doc||e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft"||e.key==="PageDown"){e.preventDefault();goPage(currentPage()+1)}if(e.key==="ArrowRight"||e.key==="PageUp"){e.preventDefault();goPage(currentPage()-1)}});
 
 async function renderPage(el){
@@ -201,7 +241,7 @@ async function renderPage(el){
 }
 function rerenderVisible(){document.querySelectorAll(".page").forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom>-500&&r.top<innerHeight+500)setTimeout(()=>renderPage(el),50)})}
 
-async function openBook(b){
+async function openBook(b,startPage){
   book=b;renderToken++;doc=null;document.body.classList.add("reading");updateHint();
   $("home").style.display="none";$("viewer").style.display="block";$("back").hidden=false;
   $("titleText").textContent=b.ar;document.title=b.ar+" — الألحان القبطية";
@@ -223,8 +263,9 @@ async function openBook(b){
       el.innerHTML=`<span class="pn">${toArabicDigits(i)}</span>`;
       pages.appendChild(el);observer.observe(el);
     }
-    const saved=store.get("pos_"+b.id,1);
-    if(saved>1)setTimeout(()=>goPage(saved),300);
+    const target=startPage||store.get("pos_"+b.id,1);
+    $("hymnName").textContent=hymnAt(b.id,target);
+    if(target>1)setTimeout(()=>goPage(target),300);
   }catch(err){pages.innerHTML='<div class="msg">تعذّر فتح الكتاب.</div>';console.error(err)}
 }
 function showHome(){
@@ -232,7 +273,7 @@ function showHome(){
   $("viewer").style.display="none";$("home").style.display="block";$("back").hidden=true;
   $("titleText").textContent="الألحان القبطية";document.title="الألحان القبطية";$("pages").innerHTML="";
 }
-function route(){const id=location.hash.slice(1);const b=BOOKS.find(x=>x.id===id);if(b)openBook(b);else showHome()}
+function route(){const [id,pp]=location.hash.slice(1).split("/");const b=BOOKS.find(x=>x.id===id);if(!b){showHome();return}if(book&&book.id===b.id&&doc){if(pp)goPage(+pp)}else openBook(b,+pp||0)}
 window.addEventListener("hashchange",route);
 let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(rerenderVisible,300)});
 route();
