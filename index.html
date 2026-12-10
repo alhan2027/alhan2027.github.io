@@ -231,7 +231,8 @@ $("books").innerHTML=BOOKS.map(b=>`<a class="book" href="#${b.id}"><div class="n
 if(store.get("dark",false))document.body.classList.add("dark");
 $("dark").onclick=()=>{document.body.classList.toggle("dark");store.set("dark",document.body.classList.contains("dark"))};
 
-const isPhone=()=>matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<=820;
+const inApp=!!window.AndroidApp;
+const isPhone=()=>inApp||(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<=820);
 let orientPref=store.get("orient","landscape");
 async function enterLandscape(){
   if(!isPhone())return;
@@ -240,11 +241,13 @@ async function enterLandscape(){
   await lockOrient("landscape");
 }
 async function lockOrient(o){
+  if(inApp){try{AndroidApp.orient(o)}catch(e){}updateHint();return}
   try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:"hide"})}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock(o)}catch(e){}
   updateHint();
 }
 async function leaveLandscape(){
+  if(inApp){try{AndroidApp.orient("any")}catch(e){}return}
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
   try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}
 }
@@ -257,6 +260,7 @@ $("title").onclick=goHome;
 $("back").onclick=goHome;
 $("home2").onclick=goHome;
 $("fabHome").onclick=goHome;
+if(inApp){$("download").style.display="none";$("full").style.display="none"}
 $("fabList").onclick=openMenu;
 $("fabRot").onclick=()=>{const portraitNow=matchMedia("(orientation:portrait)").matches;orientPref=portraitNow?"landscape":"portrait";store.set("orient",orientPref);const p=book&&doc?currentPage():0;lockOrient(orientPref).then(()=>{if(p)setTimeout(()=>goPage(p),450)})};
 
