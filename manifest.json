@@ -1,0 +1,16 @@
+{
+ "name": "Coptic Hymns — الألحان القبطية",
+ "short_name": "Coptic Hymns",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#f6f1e7",
+ "theme_color": "#4f0a0f",
+ "icons": [
+  {
+   "src": "77f43624-5646-42a2-b733-2eec132e9b71.jpg",
+   "sizes": "640x640",
+   "type": "image/jpeg",
+   "purpose": "any"
+  }
+ ]
+}
