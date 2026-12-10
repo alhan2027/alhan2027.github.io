@@ -123,6 +123,7 @@ body.reading #rotHint.show~#fab{bottom:3.4rem}
 </aside>
 <div id="rotHint">&#10227; Turn your phone sideways for easier reading</div>
 <div id="fab">
+  <button id="fabList" title="Hymns in this book">&#9776;</button>
   <button id="fabRot" title="Landscape / Portrait"><span>&#10227;</span></button>
   <button id="fabHome" title="Home">&#8962;</button>
 </div>
@@ -190,6 +191,7 @@ $("title").onclick=goHome;
 $("back").onclick=goHome;
 $("home2").onclick=goHome;
 $("fabHome").onclick=goHome;
+$("fabList").onclick=openMenu;
 $("fabRot").onclick=()=>{const portraitNow=matchMedia("(orientation:portrait)").matches;orientPref=portraitNow?"landscape":"portrait";store.set("orient",orientPref);const p=book&&doc?currentPage():0;lockOrient(orientPref).then(()=>{if(p)setTimeout(()=>goPage(p),450)})};
 
 // Side menu
