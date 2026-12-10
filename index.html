@@ -54,7 +54,8 @@ body.reading #rotHint.show{display:block}
 #drawer a.hy,#drawer a.pt{font-size:.95rem;padding:.4rem .5rem;font-family:system-ui,sans-serif}
 #drawer .kids>a.hy,#drawer .kids>a.pt{border-bottom:1px dashed var(--line)}
 #drawer a.pt{color:var(--muted);font-size:.88rem}
-#drawer a .pg{margin-inline-start:auto;color:var(--muted);font-size:.8rem;flex:none}
+#drawer a .pg{order:-1;color:var(--muted);font-size:.8rem;flex:none;min-width:1.4rem;text-align:center}
+#drawer .kids a{direction:ltr;justify-content:flex-start;text-align:left}
 #drawer .spacer{display:inline-block;width:2.2rem;flex:none}
 #fab{position:fixed;left:.8rem;bottom:1rem;z-index:35;display:none;flex-direction:column;gap:.55rem}
 body.reading #fab{display:flex}
