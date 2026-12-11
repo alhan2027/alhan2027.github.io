@@ -307,8 +307,8 @@ jobs:
                   @JavascriptInterface
                   public void orient(final String o) {
                       runOnUiThread(() -> {
-                          if ("landscape".equals(o)) { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE); immersive(true); }
-                          else if ("portrait".equals(o)) { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT); immersive(true); }
+                          if ("landscape".equals(o)) { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE); immersive(pinned); }
+                          else if ("portrait".equals(o)) { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT); immersive(pinned); }
                           else { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); immersive(pinned); }
                       });
                   }
