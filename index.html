@@ -86,6 +86,12 @@ body.inapp #fsBtn{display:flex}
 body.fs #fsBtn .ex{display:block}
 body.reading #rotHint.show~#fsBtn{bottom:3.4rem}
 @media (orientation:landscape) and (max-height:500px){#fsBtn{width:2.5rem;height:2.5rem;bottom:.6rem}#fsBtn svg{width:1.2rem;height:1.2rem}}
+body.fs.reading header,body.fs.reading .bar,body.fs.reading footer,body.fs.reading #rotHint{display:none!important}
+body.fs.reading main{padding:0!important;max-width:none}
+body.fs #fab,body.fs #fsBtn{opacity:0!important;pointer-events:none;transition:opacity .25s}
+body.fs.ui #fab,body.fs.ui #fsBtn{opacity:1!important;pointer-events:auto}
+body.fs.ui #fab button{opacity:.85}
+body.fs.reading #fab,body.fs.reading #fsBtn{bottom:1rem}
 #hymnName{font-family:system-ui,sans-serif;font-size:.9rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 #drawer a .n svg{width:18px;height:18px}
 #drawer a .n{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem;border:2px solid var(--gold)}
@@ -270,7 +276,7 @@ $("title").onclick=goHome;
 $("back").onclick=goHome;
 $("home2").onclick=goHome;
 $("fabHome").onclick=goHome;
-if(inApp&&window.AndroidApp.setFull){document.body.classList.add("inapp");const syncFs=()=>{try{document.body.classList.toggle("fs",!!AndroidApp.isFull())}catch(e){}};$("fsBtn").onclick=()=>{let on;try{on=!AndroidApp.isFull()}catch(e){on=!document.body.classList.contains("fs")}store.set("fs",on);try{AndroidApp.setFull(on)}catch(e){}document.body.classList.toggle("fs",on)};if(store.get("fs",false)){try{AndroidApp.setFull(true)}catch(e){}}setInterval(syncFs,700);syncFs()}
+if(inApp&&window.AndroidApp.setFull){document.body.classList.add("inapp");let uiT;const showUi=()=>{document.body.classList.add("ui");clearTimeout(uiT);uiT=setTimeout(()=>document.body.classList.remove("ui"),3500)};document.addEventListener("click",()=>{if(document.body.classList.contains("fs"))showUi()},true);const syncFs=()=>{try{const on=!!AndroidApp.isFull(),was=document.body.classList.contains("fs");if(on!==was){document.body.classList.toggle("fs",on);if(!on)document.body.classList.remove("ui");if(document.body.classList.contains("reading")&&typeof rerenderVisible==="function")setTimeout(rerenderVisible,350)}}catch(e){}};$("fsBtn").onclick=()=>{let on;try{on=!AndroidApp.isFull()}catch(e){on=!document.body.classList.contains("fs")}store.set("fs",on);try{AndroidApp.setFull(on)}catch(e){}setTimeout(syncFs,150)};if(store.get("fs",false)){try{AndroidApp.setFull(true)}catch(e){}}setInterval(syncFs,700);syncFs()}
 if(inApp){$("download").style.display="none";$("full").style.display="none"}
 $("fabList").onclick=openMenu;
 $("fabRot").onclick=()=>{const portraitNow=matchMedia("(orientation:portrait)").matches;orientPref=portraitNow?"landscape":"portrait";store.set("orient",orientPref);const p=book&&doc?currentPage():0;lockOrient(orientPref).then(()=>{if(p)setTimeout(()=>goPage(p),450)})};
