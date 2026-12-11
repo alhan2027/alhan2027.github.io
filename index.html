@@ -77,6 +77,15 @@ body.reading #fab{display:flex}
 #fab #fabRot span{display:inline-block;transition:transform .25s}
 body.reading #rotHint.show~#fab{bottom:3.4rem}
 @media (orientation:landscape) and (max-height:500px){#fab button{width:2.7rem;height:2.7rem;font-size:1.15rem}#fab{bottom:.6rem}}
+#fsBtn{position:fixed;left:.8rem;bottom:1rem;z-index:36;width:2.9rem;height:2.9rem;border-radius:50%;border:2px solid var(--gold);background:var(--red);color:#fff;display:none;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer;opacity:.45;transition:opacity .2s}
+body.inapp #fsBtn{display:flex}
+#fsBtn:hover,#fsBtn:active{opacity:.95}
+#fsBtn:active{transform:scale(.93)}
+#fsBtn svg{width:1.4rem;height:1.4rem}
+#fsBtn .ex,body.fs #fsBtn .en{display:none}
+body.fs #fsBtn .ex{display:block}
+body.reading #rotHint.show~#fsBtn{bottom:3.4rem}
+@media (orientation:landscape) and (max-height:500px){#fsBtn{width:2.5rem;height:2.5rem;bottom:.6rem}#fsBtn svg{width:1.2rem;height:1.2rem}}
 #hymnName{font-family:system-ui,sans-serif;font-size:.9rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 #drawer a .n svg{width:18px;height:18px}
 #drawer a .n{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem;border:2px solid var(--gold)}
@@ -185,6 +194,7 @@ body.dark #results .rn{color:var(--gold)}
   <button id="fabRot" title="Landscape / Portrait"><span>&#10227;</span></button>
   <button id="fabHome" title="Home">&#8962;</button>
 </div>
+<button id="fsBtn" title="Full screen" aria-label="Full screen"><svg class="en" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 <footer>&#10013; الألحان القبطية</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -260,6 +270,7 @@ $("title").onclick=goHome;
 $("back").onclick=goHome;
 $("home2").onclick=goHome;
 $("fabHome").onclick=goHome;
+if(inApp&&window.AndroidApp.setFull){document.body.classList.add("inapp");const syncFs=()=>{try{document.body.classList.toggle("fs",!!AndroidApp.isFull())}catch(e){}};$("fsBtn").onclick=()=>{let on;try{on=!AndroidApp.isFull()}catch(e){on=!document.body.classList.contains("fs")}store.set("fs",on);try{AndroidApp.setFull(on)}catch(e){}document.body.classList.toggle("fs",on)};if(store.get("fs",false)){try{AndroidApp.setFull(true)}catch(e){}}setInterval(syncFs,700);syncFs()}
 if(inApp){$("download").style.display="none";$("full").style.display="none"}
 $("fabList").onclick=openMenu;
 $("fabRot").onclick=()=>{const portraitNow=matchMedia("(orientation:portrait)").matches;orientPref=portraitNow?"landscape":"portrait";store.set("orient",orientPref);const p=book&&doc?currentPage():0;lockOrient(orientPref).then(()=>{if(p)setTimeout(()=>goPage(p),450)})};
