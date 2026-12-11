@@ -108,6 +108,10 @@ body.fs.reading #fab,body.fs.reading #fsBtn{bottom:1rem}
 /* ---- visual refresh ---- */
 body{overflow-x:hidden}
 header{background:linear-gradient(180deg,#5e0d14,#3d070b);border-bottom:2px solid var(--gold)}
+body.inapp:not(.fs) header{background:linear-gradient(180deg,rgba(94,13,20,.8),rgba(61,7,11,.8));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:.15rem .5rem;gap:.35rem;border-bottom-width:1px}
+body.inapp:not(.fs) header h1{font-size:.95rem}
+body.inapp:not(.fs) header .btn{height:1.8rem;min-width:1.8rem;padding:0 .4rem;font-size:.85rem}
+body.inapp:not(.fs) .bar{top:2.2rem}
 .hero{position:relative;margin:-1rem calc(50% - 50vw) 1.2rem;padding:1.6rem 1.2rem 1.8rem;text-align:center;color:#f6ecd6;background:radial-gradient(ellipse at 50% 0%,#7a1a24 0%,#4f0a0f 55%,#2e0508 100%);border-bottom:3px solid var(--gold);overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(201,162,74,.07) 0 1px,transparent 1px 14px),repeating-linear-gradient(-45deg,rgba(201,162,74,.07) 0 1px,transparent 1px 14px)}
 .hero>*{position:relative}
