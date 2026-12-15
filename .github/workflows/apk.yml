@@ -202,7 +202,7 @@ jobs:
               namespace 'io.github.alhan2027.hymns'
               compileSdk 34
               defaultConfig {
-                  applicationId 'io.github.alhan2027.hymns'
+                  applicationId 'io.github.alhan2027.alhan'
                   minSdk 24
                   targetSdk 34
                   versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
