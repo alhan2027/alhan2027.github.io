@@ -164,6 +164,11 @@ body.dark #results .rn{color:var(--gold)}
 .contbtn{margin:.2rem 0 .9rem}
 .page{border:1px solid #d9c9a8}
 .page canvas{filter:contrast(1.12) saturate(1.15)}
+body.readmode{--bg:#efe4cc}
+body.readmode .page{background:#f6ecd6}
+body.readmode .page canvas{filter:sepia(.45) contrast(1.05) brightness(.96)}
+body.dark.readmode{--bg:#15110e}
+body.dark.readmode .page canvas{filter:sepia(.45) brightness(.8)}
 </style>
 </head>
 <body>
@@ -206,7 +211,7 @@ body.dark #results .rn{color:var(--gold)}
   <nav id="menuList"></nav>
 </aside>
 <div id="rotHint">&#10227; Turn your phone sideways for easier reading</div>
-<div id="setPanel" role="dialog" aria-label="Settings"><h4>&#9881; Settings</h4><label>Keep screen on in full screen<input type="checkbox" id="optAwake"></label><label>Night mode<input type="checkbox" id="optDark"></label></div>
+<div id="setPanel" role="dialog" aria-label="Settings"><h4>&#9881; Settings</h4><label>Keep screen on in full screen<input type="checkbox" id="optAwake"></label><label>Reading mode (warm paper)<input type="checkbox" id="optRead"></label><label>Night mode<input type="checkbox" id="optDark"></label></div>
 <div id="fab">
   <button id="fabList" title="Hymns in this book">&#9776;</button>
   <button id="fabRot" title="Landscape / Portrait"><span>&#10227;</span></button>
@@ -312,6 +317,9 @@ new MutationObserver(applyAwake).observe(document.body,{attributes:true,attribut
 $("optAwake").checked=keepAwake();
 $("optAwake").onchange=e=>{store.set("awake",e.target.checked);applyAwake()};
 $("fabSet").onclick=e=>{e.stopPropagation();$("optDark").checked=document.body.classList.contains("dark");$("setPanel").classList.toggle("open")};
+if(store.get("readmode",false))document.body.classList.add("readmode");
+$("optRead").checked=document.body.classList.contains("readmode");
+$("optRead").onchange=e=>{document.body.classList.toggle("readmode",e.target.checked);store.set("readmode",e.target.checked)};
 $("optDark").onchange=e=>{document.body.classList.toggle("dark",e.target.checked);store.set("dark",e.target.checked)};
 document.addEventListener("click",e=>{if(!e.target.closest("#setPanel")&&!e.target.closest("#fabSet"))$("setPanel").classList.remove("open")});
 applyAwake();
