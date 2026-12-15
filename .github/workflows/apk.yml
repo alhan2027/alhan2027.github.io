@@ -143,8 +143,9 @@ jobs:
               blocks.append('<script type="application/octet-stream" id="pdf-%s">%s</script>' % (bid, m.group(1)))
           r('''  const sc=document.createElement("script");sc.src="pdfdata/"+id+".js";sc.onload=()=>_pdfCache[id]?res(_pdfCache[id].slice()):rej(new Error("no data"));sc.onerror=rej;document.head.appendChild(sc)})}''',
             '''  const el=document.getElementById("pdf-"+id);if(!el)return rej(new Error("no data"));window.__pdf(id,el.textContent.trim());res(_pdfCache[id].slice())})}''')
-          r("</body>", "\n".join(blocks) + "\n</body>")
           assert "lib/" not in h and "fonts/" not in h and "icon.jpg" not in h and "pdfdata/" not in h
+          # check before adding book data (its base64 may contain these letters by chance)
+          r("</body>", "\n".join(blocks) + "\n</body>")
           open(out, "w", encoding="utf-8").write(h)
           print(out, round(os.path.getsize(out) / 1048576, 1), "MB")
           PY
