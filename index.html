@@ -79,6 +79,8 @@ body.dark #setPanel h4{color:var(--gold)}
 body.fs:not(.ui) #setPanel{display:none}
 #fab{position:fixed;right:.8rem;bottom:1rem;z-index:35;display:none;flex-direction:column;gap:.55rem}
 body.reading #fab{display:flex}
+body:not(.reading) #fab{display:flex}
+body:not(.reading) #fab button:not(#fabSet){display:none}
 #fab button{width:3.1rem;height:3.1rem;border-radius:50%;border:2px solid var(--gold);background:var(--red);color:#fff;font-size:1.35rem;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer;opacity:.4;transition:opacity .2s;display:flex;align-items:center;justify-content:center}
 #fab button:hover,#fab button:active{opacity:.95}
 #fab button:active{transform:scale(.93)}
@@ -169,6 +171,18 @@ body.readmode .page{background:#f6ecd6}
 body.readmode .page canvas{filter:sepia(.45) contrast(1.05) brightness(.96)}
 body.dark.readmode{--bg:#15110e}
 body.dark.readmode .page canvas{filter:sepia(.45) brightness(.8)}
+.book .no{display:none}
+body.shelf .grid{display:block;background:linear-gradient(#6b4423,#4a2c14);border-radius:12px;padding:.5rem .6rem .2rem;box-shadow:inset 0 0 18px rgba(0,0,0,.45),0 3px 10px rgba(0,0,0,.25)}
+body.shelf .book{flex-direction:row;align-items:center;gap:.7rem;padding:.45rem .7rem;margin:0 0 .9rem;border-radius:6px 6px 3px 3px;border:none;border-left:7px solid var(--red);background:linear-gradient(90deg,var(--card),#fffaf0 60%,var(--card));box-shadow:0 7px 0 -1px #8a5a2b,0 9px 0 -1px #3a200c,0 12px 10px rgba(0,0,0,.35);overflow:visible}
+body.dark.shelf .book{background:var(--card)}
+body.shelf .book:hover{transform:translateX(3px);box-shadow:0 7px 0 -1px #8a5a2b,0 9px 0 -1px #3a200c,0 12px 12px rgba(0,0,0,.45)}
+body.shelf .book .no{display:block;flex:none;min-width:2.1rem;font:700 1.15rem/1 Georgia,serif;color:var(--red);text-align:center}
+body.dark.shelf .book .no{color:var(--gold)}
+body.shelf .book .num.ph{width:3.1rem;height:3.1rem;aspect-ratio:auto;border-radius:6px;border:1px solid var(--gold);flex:none}
+body.shelf .book .info{flex:1;min-width:0;padding:0;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.5rem}
+body.shelf .book .t{font-size:1rem;grid-column:1}
+body.shelf .book .s{font-size:.95rem;grid-column:1;text-align:left}
+body.shelf .book .cnt{grid-column:2;grid-row:1/3;font-size:.65rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -211,7 +225,7 @@ body.dark.readmode .page canvas{filter:sepia(.45) brightness(.8)}
   <nav id="menuList"></nav>
 </aside>
 <div id="rotHint">&#10227; Turn your phone sideways for easier reading</div>
-<div id="setPanel" role="dialog" aria-label="Settings"><h4>&#9881; Settings</h4><label>Keep screen on in full screen<input type="checkbox" id="optAwake"></label><label>Reading mode (warm paper)<input type="checkbox" id="optRead"></label><label>Night mode<input type="checkbox" id="optDark"></label></div>
+<div id="setPanel" role="dialog" aria-label="Settings"><h4>&#9881; Settings</h4><label>Keep screen on in full screen<input type="checkbox" id="optAwake"></label><label>Home as bookshelf list<input type="checkbox" id="optShelf"></label><label>Reading mode (warm paper)<input type="checkbox" id="optRead"></label><label>Night mode<input type="checkbox" id="optDark"></label></div>
 <div id="fab">
   <button id="fabList" title="Hymns in this book">&#9776;</button>
   <button id="fabRot" title="Landscape / Portrait"><span>&#10227;</span></button>
@@ -265,7 +279,7 @@ let zoom=store.get("zoom",1000), doc=null, book=null, observer=null, renderToken
 function toArabicDigits(n){return String(n)} // English numbers everywhere
 
 // Home
-$("books").innerHTML=BOOKS.map(b=>`<a class="book" href="#${b.id}"><div class="num ph">${icon(b.id)}</div><div class="info"><div class="t">${b.en}</div><div class="s ar">${b.ar}</div><div class="cnt">${(TOC[b.id]||[]).length} hymns</div></div></a>`).join("");
+$("books").innerHTML=BOOKS.map(b=>`<a class="book" href="#${b.id}"><span class="no">${b.id}</span><div class="num ph">${icon(b.id)}</div><div class="info"><div class="t">${b.en}</div><div class="s ar">${b.ar}</div><div class="cnt">${(TOC[b.id]||[]).length} hymns</div></div></a>`).join("");
 
 // Dark mode
 if(store.get("dark",false))document.body.classList.add("dark");
@@ -320,6 +334,9 @@ $("fabSet").onclick=e=>{e.stopPropagation();$("optDark").checked=document.body.c
 if(store.get("readmode",false))document.body.classList.add("readmode");
 $("optRead").checked=document.body.classList.contains("readmode");
 $("optRead").onchange=e=>{document.body.classList.toggle("readmode",e.target.checked);store.set("readmode",e.target.checked)};
+if(store.get("shelf",true))document.body.classList.add("shelf");
+$("optShelf").checked=document.body.classList.contains("shelf");
+$("optShelf").onchange=e=>{document.body.classList.toggle("shelf",e.target.checked);store.set("shelf",e.target.checked)};
 $("optDark").onchange=e=>{document.body.classList.toggle("dark",e.target.checked);store.set("dark",e.target.checked)};
 document.addEventListener("click",e=>{if(!e.target.closest("#setPanel")&&!e.target.closest("#fabSet"))$("setPanel").classList.remove("open")});
 applyAwake();
