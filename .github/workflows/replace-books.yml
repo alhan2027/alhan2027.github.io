@@ -18,8 +18,8 @@ jobs:
         run: |
           set -e
           gh release download v1.7 -p Alhan.rar -D /tmp/new
-          sudo apt-get update -qq && sudo apt-get install -y -qq unar >/dev/null
-          cd /tmp/new && unar -q -f Alhan.rar
+          sudo apt-get update -qq && sudo apt-get install -y -qq libarchive-tools >/dev/null
+          cd /tmp/new && bsdtar -xf Alhan.rar
           cd "$GITHUB_WORKSPACE"
           git rm -q pdf/*.pdf
           mkdir -p pdf
